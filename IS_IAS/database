@@ -1,0 +1,81 @@
+-- Create Database
+CREATE DATABASE IF NOT EXISTS myshop;
+USE myshop;
+
+-- Users Table
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fullname VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    contact_number VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Sample Users
+INSERT INTO users (fullname, email, password, contact_number) VALUES
+('Vincent Carl Atis', 'vincent@example.com', 'password123', '+639123456789'),
+('Jane Doe', 'jane@example.com', 'password123', '+639987654321');
+
+-- Categories Table
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Sample Categories
+INSERT INTO categories (name) VALUES
+('Premium Perfume'),
+('Classic Soaps'),
+('Essential Oils'),
+('Immuvit-Zinc'),
+('Barley'),
+('Coffee');
+
+-- Products Table
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category_id INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    image VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+-- Sample Products
+INSERT INTO products (name, category_id, price, image) VALUES
+('Luxury Perfume A', 1, 59.99, 'https://via.placeholder.com/200x150?text=Perfume+A'),
+('Luxury Perfume B', 1, 69.99, 'https://via.placeholder.com/200x150?text=Perfume+B'),
+('Classic Soap A', 2, 5.99, 'https://via.placeholder.com/200x150?text=Soap+A'),
+('Essential Oil Lavender', 3, 15.99, 'https://via.placeholder.com/200x150?text=Oil+Lavender'),
+('Immuvit-Zinc 30caps', 4, 25.99, 'https://via.placeholder.com/200x150?text=Immuvit-Zinc'),
+('Barley Organic Pack', 5, 12.99, 'https://via.placeholder.com/200x150?text=Barley'),
+('Coffee Arabica Beans', 6, 9.99, 'https://via.placeholder.com/200x150?text=Coffee+Arabica');
+
+-- Orders Table
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    total DECIMAL(10,2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Order Items Table
+CREATE TABLE order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- Sample Order
+INSERT INTO orders (user_id, total, status) VALUES (1, 85.98, 'Pending');
+INSERT INTO order_items (order_id, product_id, quantity, price) VALUES
+(1, 1, 1, 59.99),
+(1, 3, 2, 25.99);
